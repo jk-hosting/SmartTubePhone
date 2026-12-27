@@ -1,28 +1,35 @@
-<img src="docs/icon.png" width="96" alt="SmartTube Phone icon">
+<picture>
+  <source media="(max-width: 700px)" srcset="docs/images/hero-mobile.webp">
+  <img src="docs/images/hero.webp" width="100%" alt="SmartTube Phone on a tablet and a phone. Free and open source, for Android phones and tablets.">
+</picture>
 
-# SmartTube Phone
+# SmartTube, rebuilt for phones and tablets
 
-**SmartTube, rebuilt for phones.** This is the playback engine, YouTube API and settings of
-[SmartTube](https://github.com/yuliskov/SmartTube) (the open-source Android TV client by
-Yuriy Liskov) with a new touch UI in a dark style for Android phones.
+This is the playback engine, YouTube API and settings of [SmartTube](https://github.com/yuliskov/SmartTube)
+(the open-source Android TV client by Yuriy Liskov) with a new touch UI in a dark style for Android phones
+and tablets. It isn't affiliated with Google, YouTube or the SmartTube project.
 
-For arm64 phones and tablets. Free and open source. It isn't affiliated with Google, YouTube or the
-SmartTube project.
+<a href="../../releases/latest"><img src="docs/images/download.webp" height="48" alt="Download for Android"></a>&nbsp;
+<a href="https://buymeacoffee.com/JKHosting"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" height="48" alt="Buy me a coffee"></a>
 
-<a href="https://buymeacoffee.com/JKHosting"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" height="44" alt="Buy me a coffee"></a>
+For Android 8.0 or newer on arm64, which is almost every phone and tablet from the last several years.
 
-<p>
-  <img src="docs/screenshots/home.jpg" width="200" alt="Home">
-  <img src="docs/screenshots/search.jpg" width="200" alt="Search">
-  <img src="docs/screenshots/settings-sheet.jpg" width="200" alt="Settings sheet">
-  <img src="docs/screenshots/sign-in.jpg" width="200" alt="Sign in">
-</p>
+[**Changelog**](CHANGELOG.md) · [Install](#install) · [Sign in](#sign-in) ·
+[Open YouTube links](#open-youtube-links-in-the-app) · [Using the player](#using-the-player) ·
+[Play on a TV](#play-on-a-tv) · [How it's built](#how-its-built) · [Build it yourself](#build-it-yourself) ·
+[Privacy](PRIVACY.md) · [Security](SECURITY.md) · [Support](#support)
 
-[**Download**](../../releases/latest) · [**Changelog**](CHANGELOG.md) · [Install](#install) ·
-[Sign in](#sign-in) · [Open YouTube links](#open-youtube-links-in-the-app) · [Using the player](#using-the-player) ·
-[Play on a TV](#play-on-a-tv) ·
-[How it's built](#how-its-built) · [Build it yourself](#build-it-yourself) · [Privacy](PRIVACY.md) ·
-[Security](SECURITY.md) · [Support](#support)
+<picture>
+  <source media="(max-width: 700px)" srcset="docs/images/phones-mobile.webp">
+  <img src="docs/images/phones.webp" width="100%" alt="Four phone screens: the home page with the mini player, the video player, search, and the list of TVs to play on.">
+</picture>
+
+<picture>
+  <source media="(max-width: 700px)" srcset="docs/images/tablet-mobile.webp">
+  <img src="docs/images/tablet.webp" width="100%" alt="The player on a tablet: the video on the left, chapters and suggestions on the right.">
+</picture>
+
+<sub>Drawn from the app's own layout, with made-up videos. [Photo credits](docs/images/CREDITS.md)</sub>
 
 ## Features
 
@@ -224,7 +231,6 @@ GitHub Actions:
 | `build.yml` | Builds every push to `main` and every pull request. No access to the signing key |
 | `release.yml` | Started by hand on `main`: builds, then waits for the owner's approval to sign and publish |
 | `smoke.yml` | Started by hand: installs an x86_64 build on an emulator and keeps screenshots and logcat (`.github/scripts/smoke.sh`) |
-| `screenshots.yml` | Started by hand: takes the screenshots on this page, at phone and tablet size (`.github/scripts/screenshots.sh`) |
 
 R8 renumbers lines, so `RetrofitHelper.java:12` in an error message isn't line 12 of the file. Each
 release has a `mapping-<version>.txt.gz`. Unpack it, write the frame as
