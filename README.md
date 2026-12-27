@@ -22,7 +22,7 @@ SmartTube project.
 [Sign in](#sign-in) · [Open YouTube links](#open-youtube-links-in-the-app) · [Using the player](#using-the-player) ·
 [Play on a TV](#play-on-a-tv) ·
 [How it's built](#how-its-built) · [Build it yourself](#build-it-yourself) · [Privacy](PRIVACY.md) ·
-[Security](SECURITY.md)
+[Security](SECURITY.md) · [Support](#support)
 
 ## Features
 
@@ -233,15 +233,21 @@ release has a `mapping-<version>.txt.gz`. Unpack it, write the frame as
 To ship a new version: bump `versionCode` and `versionName` in `smarttubephone/build.gradle`, add
 a section to `CHANGELOG.md`, push to `main`, then run **Actions → Release** and approve it.
 
+## Support
+
+SmartTube Phone is free. If you'd like to support work on the phone app, you can
+[buy me a coffee](https://buymeacoffee.com/JKHosting), or scan this with your phone:
+
+<a href="https://buymeacoffee.com/JKHosting"><img src="docs/buymeacoffee-qr.png" width="180" alt="QR code for buymeacoffee.com/JKHosting"></a>
+
+That goes to the phone app's developer, not to the SmartTube project. To support SmartTube itself, go to
+[smarttubeapp.github.io](https://smarttubeapp.github.io).
+
 ## Credits and licence
 
 SmartTube is © 2020-present [Yuriy Liskov (yuliskov)](https://github.com/yuliskov) and
 contributors, released under the [MIT licence](LICENSE), which also covers this project. The
 phone UI was written for this repository.
-
-SmartTube Phone is free. If you'd like to support work on the phone app, you can
-[buy me a coffee](https://buymeacoffee.com/JKHosting). That goes to the phone app's developer, not to the
-SmartTube project. To support SmartTube itself, go to [smarttubeapp.github.io](https://smarttubeapp.github.io).
 
 YouTube is a trademark of Google LLC. This app is an unofficial client. The other bundled libraries keep
 their own licences, in their folders.
