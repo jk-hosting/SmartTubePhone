@@ -1,0 +1,110 @@
+apply from: gradle.ext.sharedModulesConstants
+
+apply plugin: 'com.android.application'
+
+// The release key is never in the repository. Official releases are signed by release.yml with a key kept
+// in GitHub's secrets. To sign a build with your own key, describe it in keystore.properties in the root
+// folder (storeFile, storePassword, keyAlias, keyPassword). Git ignores that file.
+def keystoreProperties = new Properties()
+def keystorePropertiesFile = rootProject.file('keystore.properties')
+if (keystorePropertiesFile.exists()) {
+    keystorePropertiesFile.withInputStream { keystoreProperties.load(it) }
+}
+def hasReleaseKey = keystoreProperties['storeFile'] != null
+// -PtestSigned: signs the release build with this machine's debug key, to install it for a test
+def testSigned = !hasReleaseKey && project.hasProperty('testSigned')
+
+// Phone UI for SmartTube. All app logic (presenters, player engine, YouTube API) comes from :common
+// and MediaServiceCore; this module only provides the screens, built for touch and portrait.
+android {
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+    compileSdkVersion project.properties.compileSdkVersion
+    buildToolsVersion project.properties.buildToolsVersion
+    // Only used to strip debug symbols from the native libraries: libj2v8.so carries 12 MB of them.
+    // If this NDK isn't installed the build still works, but packages the library unstripped.
+    ndkVersion "27.3.13750724"
+
+    defaultConfig {
+        applicationId "com.jk.smarttubephone"
+        minSdkVersion 26
+        targetSdkVersion 34
+        versionCode 22
+        versionName "1.0.21"
+        multiDexEnabled = true
+
+        // :common and friends are built with product flavors. stfdroid carries no update urls,
+        // so the TV app's self-updater stays quiet in this app.
+        missingDimensionStrategy 'default', 'stfdroid'
+
+        // The phone build is arm64 only. CI also makes an x86_64 build (-PciAbi=x86_64)
+        // to smoke-test the app on an emulator.
+        ndk {
+            abiFilters project.findProperty('ciAbi') ?: 'arm64-v8a'
+        }
+    }
+
+    signingConfigs {
+        release {
+            if (hasReleaseKey) {
+                storeFile rootProject.file(keystoreProperties['storeFile'])
+                storePassword keystoreProperties['storePassword']
+                keyAlias keystoreProperties['keyAlias']
+                keyPassword keystoreProperties['keyPassword']
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            // R8: drops unused code and resources, and optimizes the rest
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            // Without a key the APK is left unsigned
+            signingConfig hasReleaseKey ? signingConfigs.release : (testSigned ? signingConfigs.debug : null)
+        }
+    }
+
+    applicationVariants.all { variant ->
+        variant.outputs.all { output ->
+            def abi = (project.findProperty('ciAbi') ?: 'arm64-v8a') == 'arm64-v8a' ? 'arm64' : project.findProperty('ciAbi')
+            def suffix = variant.buildType.name != 'release' ? '-debug' : hasReleaseKey ? '' : testSigned ? '-test' : '-unsigned'
+            output.outputFileName = new File(sprintf("SmartTubePhone-%s-%s%s.apk", [variant.versionName, abi, suffix]))
+        }
+    }
+
+    lintOptions {
+        abortOnError false
+        checkReleaseBuilds false
+    }
+}
+
+dependencies {
+    implementation 'androidx.annotation:annotation:' + annotationXVersion
+    implementation 'androidx.recyclerview:recyclerview:' + recyclerviewXVersion
+    implementation 'androidx.media:media:' + mediaXVersion
+    implementation 'androidx.multidex:multidex:' + multiDexVersion
+
+    implementation 'com.github.bumptech.glide:glide:' + glideVersion
+    implementation 'com.github.zjupure:webpdecoder:' + webpDecoderVersion
+
+    implementation project(':exoplayer-library-core')
+    implementation project(':exoplayer-library-ui')
+    implementation project(':exoplayer-extension-mediasession')
+
+    implementation project(':fragment-1.1.0')
+    implementation project(':common')
+    implementation project(':sharedutils')
+    implementation project(':mediaserviceinterfaces')
+    implementation project(':youtubeapi')
+
+    implementation 'io.reactivex.rxjava2:rxandroid:' + rxAndroidVersion
+    implementation 'io.reactivex.rxjava2:rxjava:' + rxJavaVersion
+
+    // Same TLS provider the TV app installs at startup
+    implementation 'org.conscrypt:conscrypt-android:' + conscryptVersion
+}

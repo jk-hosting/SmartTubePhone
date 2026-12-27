@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Resource shrinking (release builds). Strict: keep only what the code really refers to. The default
+     keeps anything whose name looks like a string in the code, because SmartTube looks its TV colour
+     themes up by name. Those themes are in the TV app only, so here nothing is found by name. -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+           tools:shrinkMode="strict" />

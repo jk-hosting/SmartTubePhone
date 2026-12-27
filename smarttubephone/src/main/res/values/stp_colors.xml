@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="stp_bg">#FF0E1116</color>
+    <color name="stp_card">#FF181C23</color>
+    <color name="stp_text">#FFECEFF4</color>
+    <color name="stp_sub">#FF98A2AE</color>
+    <color name="stp_accent">#FF6EA8FE</color>
+    <color name="stp_icon_bg">#FF1B2230</color>
+    <color name="stp_black">#FF000000</color>
+</resources>

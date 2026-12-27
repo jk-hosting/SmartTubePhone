@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="StpTheme" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/stp_bg</item>
+        <item name="android:colorBackground">@color/stp_bg</item>
+        <item name="android:colorPrimary">@color/stp_bg</item>
+        <item name="android:colorPrimaryDark">@color/stp_bg</item>
+        <item name="android:colorAccent">@color/stp_accent</item>
+        <item name="android:colorControlActivated">@color/stp_accent</item>
+        <item name="android:colorControlHighlight">#33FFFFFF</item>
+        <item name="android:statusBarColor">@color/stp_bg</item>
+        <item name="android:navigationBarColor">@color/stp_bg</item>
+        <item name="android:textColorPrimary">@color/stp_text</item>
+        <item name="android:textColorSecondary">@color/stp_sub</item>
+        <item name="android:textColorHint">@color/stp_sub</item>
+        <item name="android:windowContentOverlay">@null</item>
+        <!-- No grey focus overlay on whole panels (touch UI) -->
+        <item name="android:defaultFocusHighlightEnabled">false</item>
+    </style>
+
+    <style name="StpTheme.Player">
+        <item name="android:windowBackground">@color/stp_black</item>
+        <item name="android:statusBarColor">@color/stp_black</item>
+        <item name="android:navigationBarColor">@color/stp_bg</item>
+    </style>
+
+    <style name="StpTheme.Sheet">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:backgroundDimEnabled">false</item>
+        <item name="android:windowAnimationStyle">@null</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@color/stp_bg</item>
+    </style>
+</resources>

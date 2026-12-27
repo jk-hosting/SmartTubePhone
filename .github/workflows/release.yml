@@ -1,0 +1,134 @@
+name: Release
+
+# Publishes the version named in smarttubephone/build.gradle. Started by hand: Actions > Release > Run
+# workflow, on main.
+#
+# Two jobs, so that the signing key never shares a machine with the build and its dependencies:
+#   build    compiles an unsigned APK. Read-only, no secrets.
+#   publish  signs that APK and creates the release. Runs in the "release" environment, which holds the
+#            secrets and should be set to need the owner's approval and to allow only main.
+#
+# Secrets in the "release" environment:
+#   KEYSTORE_BASE64    the keystore file, base64 encoded
+#   KEYSTORE_PASSWORD  its password
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  KEY_ALIAS: smarttubephone
+  # SHA-256 of the signing certificate. Public (it's in every APK): publishing stops if the key is another one,
+  # because phones would refuse the update.
+  CERT_SHA256: fbb452d8a4847e8fb401927ad960dab5be947fed8ed543369f0eace34256b995
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      # No Gradle cache here: a release is always built from scratch
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          submodules: recursive
+          persist-credentials: false
+
+      - uses: actions/setup-java@be666c2fcd27ec809703dec50e508c2fdc7f6654 # v5.2.0
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Check the version
+        id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION=$(grep -oP 'versionName "\K[0-9]+\.[0-9]+\.[0-9]+(?=")' smarttubephone/build.gradle)
+          if gh release view "v$VERSION" > /dev/null 2>&1; then
+            echo "::error::v$VERSION is already released. Raise versionCode and versionName first."
+            exit 1
+          fi
+          mkdir out
+          python3 .github/scripts/release_notes.py "$VERSION" > out/notes.md ||
+            { echo "::error::CHANGELOG.md has no section for $VERSION"; exit 1; }
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+      # Strips the native libraries: without it the APK is 12 MB bigger
+      - name: Install the NDK
+        run: |
+          NDK=$(grep -oP 'ndkVersion "\K[^"]+' smarttubephone/build.gradle)
+          [ -d "$ANDROID_HOME/ndk/$NDK" ] || yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;$NDK" > /dev/null
+
+      - name: Build (arm64, unsigned)
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          ./gradlew :smarttubephone:assembleRelease --stacktrace --console=plain
+          cp "smarttubephone/build/outputs/apk/release/SmartTubePhone-$VERSION-arm64-unsigned.apk" out/unsigned.apk
+          gzip -9c smarttubephone/build/outputs/mapping/release/mapping.txt > "out/mapping-$VERSION.txt.gz"
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: unsigned
+          path: out/
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment: release
+    permissions:
+      contents: write
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      VERSION: ${{ needs.build.outputs.version }}
+    steps:
+      - name: Get the unsigned APK
+        run: gh run download "$GITHUB_RUN_ID" --name unsigned --dir in
+
+      - name: Sign
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$KEYSTORE_PASSWORD" ]; then
+            echo "::error::KEYSTORE_BASE64 and KEYSTORE_PASSWORD aren't set in the release environment"
+            exit 1
+          fi
+          umask 077
+          KEYSTORE="$RUNNER_TEMP/release.keystore"
+          trap 'rm -f "$KEYSTORE"' EXIT
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode --ignore-garbage > "$KEYSTORE"
+
+          TOOLS=$(ls -d "$ANDROID_HOME"/build-tools/[0-9]* | sort -V | tail -1)
+          APK="SmartTubePhone-$VERSION-arm64.apk"
+          "$TOOLS/zipalign" -p -f 4 in/unsigned.apk aligned.apk
+          "$TOOLS/apksigner" sign --ks "$KEYSTORE" --ks-key-alias "$KEY_ALIAS" \
+            --ks-pass env:KEYSTORE_PASSWORD --out "$APK" aligned.apk
+
+          CERTS=$("$TOOLS/apksigner" verify --print-certs "$APK")
+          echo "$CERTS"
+          if ! grep -qi "certificate SHA-256 digest: $CERT_SHA256" <<< "$CERTS"; then
+            echo "::error::Signed with a different key than CERT_SHA256 in release.yml"
+            exit 1
+          fi
+
+      # Fails if the version exists: a published APK is never replaced
+      - name: Publish
+        run: |
+          APK="SmartTubePhone-$VERSION-arm64.apk"
+          gh release create "v$VERSION" "$APK" "in/mapping-$VERSION.txt.gz" \
+            --title "SmartTube Phone $VERSION" --notes-file in/notes.md --target "$GITHUB_SHA" --latest

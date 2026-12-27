@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: SmartTube for Android TV
+    url: https://github.com/yuliskov/SmartTube
+    about: This is the phone app. For the TV app, go to the SmartTube project.

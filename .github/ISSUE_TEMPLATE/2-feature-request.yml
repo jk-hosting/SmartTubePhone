@@ -1,0 +1,14 @@
+name: Feature request
+description: Suggest something for SmartTube Phone
+title: "[Feature]: "
+labels: [enhancement]
+body:
+  - type: textarea
+    attributes:
+      label: What would you like?
+      description: What it should do, and what you'd use it for.
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Anything else
