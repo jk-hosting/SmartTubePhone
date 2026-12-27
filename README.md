@@ -9,6 +9,8 @@ Yuriy Liskov) with a new touch UI in a dark style for Android phones.
 For arm64 phones and tablets. Free and open source. It isn't affiliated with Google, YouTube or the
 SmartTube project.
 
+<a href="https://buymeacoffee.com/JKHosting"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" height="44" alt="Buy me a coffee"></a>
+
 <p>
   <img src="docs/screenshots/home.jpg" width="200" alt="Home">
   <img src="docs/screenshots/search.jpg" width="200" alt="Search">
@@ -235,8 +237,11 @@ a section to `CHANGELOG.md`, push to `main`, then run **Actions → Release** an
 
 SmartTube is © 2020-present [Yuriy Liskov (yuliskov)](https://github.com/yuliskov) and
 contributors, released under the [MIT licence](LICENSE), which also covers this project. The
-phone UI was written for this repository. If you like SmartTube, support the original project at
-[smarttubeapp.github.io](https://smarttubeapp.github.io).
+phone UI was written for this repository.
+
+SmartTube Phone is free. If you'd like to support work on the phone app, you can
+[buy me a coffee](https://buymeacoffee.com/JKHosting). That goes to the phone app's developer, not to the
+SmartTube project. To support SmartTube itself, go to [smarttubeapp.github.io](https://smarttubeapp.github.io).
 
 YouTube is a trademark of Google LLC. This app is an unofficial client. The other bundled libraries keep
 their own licences, in their folders.
