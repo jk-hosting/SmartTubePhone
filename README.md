@@ -224,6 +224,7 @@ GitHub Actions:
 | `build.yml` | Builds every push to `main` and every pull request. No access to the signing key |
 | `release.yml` | Started by hand on `main`: builds, then waits for the owner's approval to sign and publish |
 | `smoke.yml` | Started by hand: installs an x86_64 build on an emulator and keeps screenshots and logcat (`.github/scripts/smoke.sh`) |
+| `screenshots.yml` | Started by hand: takes the screenshots on this page, at phone and tablet size (`.github/scripts/screenshots.sh`) |
 
 R8 renumbers lines, so `RetrofitHelper.java:12` in an error message isn't line 12 of the file. Each
 release has a `mapping-<version>.txt.gz`. Unpack it, write the frame as
