@@ -56,6 +56,8 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      # A release needs both numbers raised. Phones refuse an update with a lower versionCode, and wouldn't see
+      # one with the same versionCode as newer.
       - name: Check the version
         id: version
         env:
@@ -63,9 +65,27 @@ jobs:
           TEST_ONLY: ${{ inputs.test_only }}
         run: |
           VERSION=$(grep -oP 'versionName "\K[0-9]+\.[0-9]+\.[0-9]+(?=")' smarttubephone/build.gradle)
-          if [ "$TEST_ONLY" != true ] && gh release view "v$VERSION" > /dev/null 2>&1; then
-            echo "::error::v$VERSION is already released. Raise versionCode and versionName first."
-            exit 1
+          CODE=$(grep -oP 'versionCode \K[0-9]+' smarttubephone/build.gradle)
+          echo "This version: $VERSION, versionCode $CODE"
+          if [ "$TEST_ONLY" != true ]; then
+            if gh release view "v$VERSION" > /dev/null 2>&1; then
+              echo "::error::v$VERSION is already released. Raise versionCode and versionName first."
+              exit 1
+            fi
+            LAST=$(gh release view --json tagName --jq .tagName)
+            LAST_CODE=$(gh api -H "Accept: application/vnd.github.raw" \
+              "repos/$GITHUB_REPOSITORY/contents/smarttubephone/build.gradle?ref=$LAST" |
+              grep -oP 'versionCode \K[0-9]+') ||
+              { echo "::error::Couldn't read the versionCode of $LAST"; exit 1; }
+            echo "Last release: $LAST, versionCode $LAST_CODE"
+            if [ "$CODE" -le "$LAST_CODE" ]; then
+              echo "::error::versionCode is $CODE, but $LAST already has $LAST_CODE. Raise it first."
+              exit 1
+            fi
+            if [ "$(printf '%s\n' "$LAST" "v$VERSION" | sort -V | tail -1)" != "v$VERSION" ]; then
+              echo "::error::versionName $VERSION is older than $LAST. Raise it first."
+              exit 1
+            fi
           fi
           mkdir out
           python3 .github/scripts/release_notes.py "$VERSION" > out/notes.md ||
