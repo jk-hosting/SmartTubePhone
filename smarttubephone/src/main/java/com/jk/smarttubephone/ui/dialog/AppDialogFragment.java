@@ -7,6 +7,7 @@ import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.text.TextUtils;
 import android.text.method.LinkMovementMethod;
 import android.text.util.Linkify;
 import android.view.Gravity;
@@ -454,8 +455,13 @@ public class AppDialogFragment extends Fragment implements AppDialogView {
                             break;
                         }
                         final OptionItem item = category.options.get(0);
-                        DialogRows.row(mCard, item.getTitle(), item.getDescription(), DialogRows.MARK_NONE, false,
-                                v -> item.onSelect(true), null);
+                        // The only button that does something else when held: it asks why
+                        boolean canHold = TextUtils.equals(item.getTitle(), getString(R.string.not_interested));
+                        DialogRows.row(mCard, item.getTitle(), canHold ? getString(R.string.stp_hold_for_reason) : item.getDescription(),
+                                DialogRows.MARK_NONE, false, v -> item.onSelect(true), canHold ? v -> {
+                                    item.onLongPress();
+                                    return true;
+                                } : null);
                         break;
                     }
                     default: {

@@ -32,8 +32,8 @@ android {
         applicationId "com.jk.smarttubephone"
         minSdkVersion 26
         targetSdkVersion 34
-        versionCode 23
-        versionName "1.0.22"
+        versionCode 24
+        versionName "1.0.23"
         multiDexEnabled = true
 
         // :common and friends are built with product flavors. stfdroid carries no update urls,

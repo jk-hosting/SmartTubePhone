@@ -1025,7 +1025,7 @@ public class PlaybackFragment extends Fragment implements PlaybackView, PhoneAct
     @Override
     public void showDebugInfo(boolean show) {
         if (mDebugInfoManager == null && mPlayer != null && mDebugBox != null) {
-            mDebugInfoManager = new DebugInfoManager(mDebugBox, mPlayer, mPlayerInitializer);
+            mDebugInfoManager = new DebugInfoManager(mDebugBox, mPlayer, mPlayerInitializer, mExoPlayerController);
         }
         if (mDebugInfoManager != null) {
             mDebugInfoManager.show(show);
@@ -2084,6 +2084,11 @@ public class PlaybackFragment extends Fragment implements PlaybackView, PhoneAct
     }
 
     @Override
+    public boolean refreshSabr(MediaItemFormatInfo formatInfo) {
+        return mExoPlayerController != null && mExoPlayerController.refreshSabr(formatInfo);
+    }
+
+    @Override
     public void openDash(MediaItemFormatInfo formatInfo) {
         mExoPlayerController.openDash(formatInfo);
     }
@@ -2119,6 +2124,11 @@ public class PlaybackFragment extends Fragment implements PlaybackView, PhoneAct
     }
 
     @Override
+    public int getProtocol() {
+        return mExoPlayerController != null ? mExoPlayerController.getProtocol() : PROTOCOL_NONE;
+    }
+
+    @Override
     public long getPositionMs() {
         return mExoPlayerController.getPositionMs();
     }
@@ -2132,6 +2142,11 @@ public class PlaybackFragment extends Fragment implements PlaybackView, PhoneAct
     public long getDurationMs() {
         // The controller works out the length of live streams itself (as SmartTube's TV player uses it)
         return mExoPlayerController.getDurationMs();
+    }
+
+    @Override
+    public long getBufferedPositionMs() {
+        return mExoPlayerController != null ? mExoPlayerController.getBufferedPositionMs() : -1;
     }
 
     /**

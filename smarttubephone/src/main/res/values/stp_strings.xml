@@ -60,6 +60,7 @@
     <string name="stp_open_links_hint">Turn on "Open supported links", then tap "Add links" and tick every YouTube address</string>
     <string name="stp_on">On</string>
     <string name="stp_off">Off</string>
+    <string name="stp_hold_for_reason">Hold to choose a reason</string>
     <string name="stp_channels_view">View</string>
     <string name="stp_channels_list">List</string>
     <string name="stp_channels_columns">%d wide</string>

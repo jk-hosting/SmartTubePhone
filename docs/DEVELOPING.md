@@ -84,7 +84,7 @@ TV-only settings are filtered out at display time in `smarttubephone/.../PhoneSe
 the shared settings code stays as upstream wrote it.
 
 The shared code is in sync with SmartTube upstream at
-[`004262a`](https://github.com/yuliskov/SmartTube/commit/004262a) (SmartTube 33.02, 21 December 2026),
+[`553d5f0`](https://github.com/yuliskov/SmartTube/commit/553d5f0) (SmartTube 33.07, 28 December 2026),
 with the submodules at the revisions upstream uses there. When syncing, files in `common/` that
 upstream changed keep the `MessageHelpers` import swap
 (`import com.liskovsoft.sharedutils.helpers.MessageHelpers;` →

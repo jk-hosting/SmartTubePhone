@@ -5,6 +5,25 @@ GitHub release. Versions are built from `main` by GitHub Actions; every APK is s
 key, so each one installs over the previous one. Versions up to 1.0.20 were made before this
 repository was public and aren't available here.
 
+## 1.0.23
+
+### Changed
+- **SmartTube core updated to the latest upstream** (SmartTube 33.07, 28 December 2026):
+  - **Long videos don't stop after about 6 hours:** YouTube's links to a video run out by then. They're
+    now renewed while it plays, instead of the video stopping for a few seconds to load again.
+  - **Videos open faster:** the one you tap no longer waits for other things that are still loading.
+  - **Fewer stalls:** a YouTube server that keeps failing is left alone for longer, and the app
+    remembers which way of loading videos worked last.
+  - **Live streams** that couldn't be rewound can be again.
+  - The comments show how many there are.
+  - The audio delay can be typed with a comma (1,5).
+- **Not interested takes one tap,** and tells YouTube you don't like the video. Hold it to choose the
+  reason yourself, as before.
+
+### Fixed
+- **Blocked channels stay hidden** with the new way YouTube writes video titles. Channels are also told
+  apart when they have the same name.
+
 ## 1.0.22
 
 ### Fixed
