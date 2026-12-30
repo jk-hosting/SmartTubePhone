@@ -172,6 +172,7 @@ public class ChannelFragment extends Fragment implements ChannelView, PhoneActiv
             return;
         }
 
+        mStatus.hideError();
         mRows.apply(videoGroup);
         syncGrid(videoGroup);
         updateHeader();
@@ -243,7 +244,23 @@ public class ChannelFragment extends Fragment implements ChannelView, PhoneActiv
             mGridBox.setVisibility(View.GONE);
             mGridRowId = -1;
         }
+        if (mStatus != null) {
+            mStatus.hideError();
+        }
         updateHeader();
+    }
+
+    @Override
+    public void showLoadError(boolean notFound, Runnable onRetry) {
+        if (mStatus == null) {
+            return;
+        }
+
+        if (notFound) {
+            mStatus.showError(getString(R.string.stp_channel_not_found), null, null);
+        } else {
+            mStatus.showError(getString(R.string.stp_channel_load_error), getString(R.string.stp_retry), onRetry);
+        }
     }
 
     private void updateHeader() {

@@ -19,6 +19,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.interfaces.VideoGrou
 import com.liskovsoft.smartyoutubetv2.common.app.views.ChannelView;
 import com.liskovsoft.smartyoutubetv2.common.misc.BrowseProcessorManager;
 import com.liskovsoft.sharedutils.rx.RxHelper;
+import com.liskovsoft.smartyoutubetv2.common.utils.ChannelLink;
 import com.liskovsoft.smartyoutubetv2.common.utils.LoadingManager;
 import io.reactivex.Observable;
 import io.reactivex.disposables.Disposable;
@@ -32,6 +33,8 @@ public class ChannelPresenter extends BasePresenter<ChannelView> implements Vide
     private static ChannelPresenter sInstance;
     private final BrowseProcessorManager mBrowseProcessor;
     private String mChannelId;
+    private ChannelLink mChannelLink; // the id isn't known yet
+    private boolean mHasRows;
     private final List<List<MediaGroup>> mPendingGroups = new ArrayList<>();
     private Disposable mUpdateAction;
     private Disposable mScrollAction;
@@ -65,7 +68,9 @@ public class ChannelPresenter extends BasePresenter<ChannelView> implements Vide
     public void onViewInitialized() {
         super.onViewInitialized();
 
-        if (mChannelId != null) {
+        if (mChannelLink != null) {
+            loadChannelLink();
+        } else if (mChannelId != null) {
             getView().clear();
             updateRows(obtainChannelObservable(mChannelId));
         } else if (!mPendingGroups.isEmpty()) {
@@ -90,6 +95,7 @@ public class ChannelPresenter extends BasePresenter<ChannelView> implements Vide
         // Destroy the cache only (!) when user pressed back (e.g. wants to explicitly kill the activity)
         // Otherwise keep the cache to easily restore in case activity is killed by the system.
         mChannelId = null;
+        mChannelLink = null;
         mPendingGroups.clear();
         disposeActions();
     }
@@ -143,7 +149,8 @@ public class ChannelPresenter extends BasePresenter<ChannelView> implements Vide
 
     public void openChannel(Video item) {
         mChannel = item;
-        extractChannelId(item, this::openChannel);
+        mChannelLink = null;
+        extractChannelId(item, this::openChannelById);
     }
 
     public void openChannel(String channelId) {
@@ -151,9 +158,41 @@ public class ChannelPresenter extends BasePresenter<ChannelView> implements Vide
             return;
         }
 
+        mChannel = null; // the one opened before: its title would be shown and its videos searched
+        openChannelById(channelId);
+    }
+
+    /**
+     * The link has the name only: the id is loaded first, then the channel is opened as usual.
+     */
+    public void openChannel(ChannelLink channelLink) {
+        if (channelLink == null) {
+            return;
+        }
+
+        disposeActions();
+
+        mChannel = new Video();
+        mChannel.title = channelLink.getName();
+        mChannelId = null;
+        mChannelLink = channelLink;
+
+        if (getView() != null) {
+            loadChannelLink();
+        }
+
+        getViewManager().startView(ChannelView.class);
+    }
+
+    private void openChannelById(String channelId) {
+        if (channelId == null) {
+            return;
+        }
+
         disposeActions();
 
         mChannelId = channelId;
+        mChannelLink = null;
 
         if (getView() != null) {
             getView().clear();
@@ -188,11 +227,63 @@ public class ChannelPresenter extends BasePresenter<ChannelView> implements Vide
         mBrowseProcessor.dispose();
     }
 
+    private void loadChannelLink() {
+        ChannelLink channelLink = mChannelLink;
+
+        if (channelLink == null || getView() == null) {
+            return;
+        }
+
+        disposeActions();
+
+        getView().clear();
+        getView().showProgressBar(true);
+
+        mUpdateAction = RxHelper.fromCallable(channelLink::loadChannelId)
+                .subscribe(
+                        channelId -> {
+                            if (mChannelLink != channelLink) { // something else has been opened
+                                return;
+                            }
+
+                            mChannelLink = null;
+                            mChannelId = channelId;
+                            mChannel.channelId = channelId;
+
+                            if (getView() != null) {
+                                updateRows(obtainChannelObservable(channelId));
+                            }
+                        },
+                        error -> {
+                            Log.e(TAG, "loadChannelLink error: %s", error.getMessage());
+
+                            if (mChannelLink == channelLink) {
+                                showLoadError(error instanceof ChannelLink.NotFoundException, this::loadChannelLink);
+                            }
+                        }
+                );
+    }
+
+    private void reloadRows() {
+        if (mChannelId != null && getView() != null) {
+            getView().clear();
+            updateRows(obtainChannelObservable(mChannelId));
+        }
+    }
+
+    private void showLoadError(boolean notFound, Runnable onRetry) {
+        if (getView() != null) {
+            getView().showProgressBar(false);
+            getView().showLoadError(notFound, onRetry);
+        }
+    }
+
     private void updateRows(Observable<List<MediaGroup>> group) {
         Log.d(TAG, "updateRows: Start loading...");
 
         disposeActions();
 
+        mHasRows = false;
         getView().showProgressBar(true);
 
         mUpdateAction = group
@@ -200,9 +291,18 @@ public class ChannelPresenter extends BasePresenter<ChannelView> implements Vide
                         this::updateRows,
                         error -> {
                             Log.e(TAG, "updateRows error: %s", error.getMessage());
-                            getView().showProgressBar(false);
-                        }
+                            onRowsLoaded();
+                        },
+                        this::onRowsLoaded // could be without any rows
                  );
+    }
+
+    private void onRowsLoaded() {
+        if (!mHasRows) {
+            showLoadError(false, this::reloadRows);
+        } else if (getView() != null) {
+            getView().showProgressBar(false);
+        }
     }
 
     public Observable<List<MediaGroup>> obtainChannelObservable(String channelId) {
@@ -228,6 +328,7 @@ public class ChannelPresenter extends BasePresenter<ChannelView> implements Vide
 
             VideoGroup group = VideoGroup.from(mediaGroup);
             getView().update(group);
+            mHasRows = true;
             mBrowseProcessor.process(group);
         }
 
@@ -308,6 +409,7 @@ public class ChannelPresenter extends BasePresenter<ChannelView> implements Vide
         }
         mChannel = null;
         mChannelId = null;
+        mChannelLink = null;
     }
 
     private void extractChannelId(Video item, OnChannelId callback) {

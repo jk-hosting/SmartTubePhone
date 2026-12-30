@@ -62,6 +62,10 @@ clearly marked changes in `common/` switch TV behaviour off for the phone build 
 - `common/.../utils/MessageHelpers` (new): a pass-through to SharedModules' `MessageHelpers` with
   the on/off switch for **Pop-up messages**. The classes in `common/` import it instead of the
   SharedModules one; that import line is the only change in them.
+- `ChannelLink` (new), used by `IntentExtractor`, `SplashPresenter` and `ChannelPresenter`: opens channel
+  links that have a name instead of an id. The id comes from the canonical link of the channel's page.
+  MediaServiceCore has the same lookup for `@name`, but it drops the `@`, and most of those pages don't exist.
+- `ChannelPresenter`: tells the screen when a channel has nothing to show (`ChannelView.showLoadError`).
 - `BackupAndRestoreManager`: on Android 11 and later, backups stay in the app's own folder and
   Documents. Upstream asks for access to all files instead; the phone manifest removes that permission.
 

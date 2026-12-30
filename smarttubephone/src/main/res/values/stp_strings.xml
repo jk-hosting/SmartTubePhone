@@ -7,6 +7,8 @@
     <string name="stp_search_hint">Search YouTube</string>
     <string name="stp_retry">Try again</string>
     <string name="stp_nothing_here">Nothing here yet</string>
+    <string name="stp_channel_not_found">YouTube can\'t find this channel</string>
+    <string name="stp_channel_load_error">Couldn\'t load this channel. Check your connection and try again.</string>
     <string name="stp_sign_in_title">Sign in to YouTube</string>
     <string name="stp_sign_in_steps">Open the link below while signed in to your Google account and enter this code. The app picks it up as soon as you approve.</string>
     <string name="stp_open_sign_in_page">Open sign-in page</string>

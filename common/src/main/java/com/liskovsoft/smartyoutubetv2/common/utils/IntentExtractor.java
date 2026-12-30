@@ -29,9 +29,6 @@ public class IntentExtractor {
      * https://youtube.com/channel/BLABLA/video
      */
     private static final String CHANNEL_KEY = "channel";
-    private static final String USER_KEY = "user";
-    private static final String CHANNEL_ALT_KEY = "c";
-    private static final String USER_URL = "/user/";
     private static final String SUBSCRIPTIONS_URL = "https://www.youtube.com/tv#/zylon-surface?c=FEsubscriptions"; // last 'resume' param isn't parsed by intent and should be removed
     private static final String HISTORY_URL = "https://www.youtube.com/tv#/zylon-surface?c=FEmy_youtube"; // last 'resume' param isn't parsed by intent and should be removed
     private static final String RECOMMENDED_URL = "https://www.youtube.com/tv#/zylon-surface?c=default"; // last 'resume' param isn't parsed by intent and should be removed
@@ -127,34 +124,18 @@ public class IntentExtractor {
         UrlQueryString parser = UrlQueryStringFactory.parse(url);
 
         // https://youtube.com/channel/UCIy_mMwdwbC6GkRSm6gqo6Q
-        String channelId = parser.get(CHANNEL_KEY);
+        return parser.get(CHANNEL_KEY);
+    }
 
-        if (channelId == null) {
-            // https://www.youtube.com/c/IngaMezerya
-            channelId = parser.get(CHANNEL_ALT_KEY);
-
-            if (channelId == null) {
-                // https://youtube.com/user/RVLucius
-                channelId = parser.get(USER_KEY);
-            }
-
-            if (channelId != null) {
-                channelId = "@" + channelId; // add the prefix to quickly distinguish later
-            }
+    /**
+     * Links with the name of a channel instead of its id: /@name, /name, /c/name, /user/name
+     */
+    public static ChannelLink extractChannelLink(Intent intent) {
+        if (isEmptyIntent(intent) || isATVChannelUrl(intent)) {
+            return null;
         }
 
-        if (channelId == null) {
-            // https://www.youtube.com/@IngaMezerya or https://youtu.be/builditbasement
-            String lastPathSegment = url.getLastPathSegment();
-
-            // NOTE: can't distinguish a share video link (https://youtu.be/LpNVf8sczqU) from a non-prefix channel link (https://youtu.be/builditbasement)
-
-            if (Helpers.startsWith(lastPathSegment, "@")) {
-                channelId = lastPathSegment;
-            }
-        }
-
-        return channelId;
+        return ChannelLink.parse(extractUri(intent).toString());
     }
 
     /**

@@ -5,6 +5,16 @@ GitHub release. Versions are built from `main` by GitHub Actions; every APK is s
 key, so each one installs over the previous one. Versions up to 1.0.20 were made before this
 repository was public and aren't available here.
 
+## 1.0.22
+
+### Fixed
+- **Every kind of YouTube channel link opens the channel:** `/@name` (kept loading forever), `/name`
+  ("Can't process intent", or the player if the name had 11 characters), `/c/name` and `/user/name`,
+  as well as `/channel/UC…`. A tab after the name (`/videos`, `/about`) and names with accents work too.
+- **A channel that can't be loaded says so** instead of loading forever, with a button to try again.
+- A channel opened from a link no longer shows the name of the channel opened before it, and searching
+  in it no longer searches the old one.
+
 ## 1.0.21
 
 **The first public release.** SmartTube Phone is [SmartTube](https://github.com/yuliskov/SmartTube), the

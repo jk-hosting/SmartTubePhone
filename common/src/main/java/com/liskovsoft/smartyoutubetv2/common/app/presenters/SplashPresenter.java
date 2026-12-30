@@ -28,6 +28,7 @@ import com.liskovsoft.smartyoutubetv2.common.misc.StreamReminderService;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AccountsData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
 import com.liskovsoft.smartyoutubetv2.common.proxy.ProxyManager;
+import com.liskovsoft.smartyoutubetv2.common.utils.ChannelLink;
 import com.liskovsoft.smartyoutubetv2.common.utils.IntentExtractor;
 import com.liskovsoft.smartyoutubetv2.common.utils.SimpleEditDialog;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
@@ -238,6 +239,18 @@ public class SplashPresenter extends BasePresenter<SplashView> {
             if (channelId != null) {
                 ChannelPresenter channelPresenter = ChannelPresenter.instance(getContext());
                 channelPresenter.openChannel(channelId);
+                return true;
+            }
+
+            return false;
+        });
+
+        // Should come before the video: a name can be as long as a video id
+        mIntentChain.add(intent -> {
+            ChannelLink channelLink = IntentExtractor.extractChannelLink(intent);
+
+            if (channelLink != null) {
+                ChannelPresenter.instance(getContext()).openChannel(channelLink);
                 return true;
             }
 
