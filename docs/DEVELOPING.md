@@ -34,7 +34,8 @@ release has a `mapping-<version>.txt.gz`. Unpack it, write the frame as
 `retrace mapping.txt frame.txt` prints the real line.
 
 To ship a new version: bump `versionCode` and `versionName` in `smarttubephone/build.gradle`, add
-a section to `CHANGELOG.md`, push to `main`, then run **Actions → Release** and approve it.
+a section to `CHANGELOG.md`, push to `main`, then run **Actions → Release** and approve it. Tick
+**Test only** to try the build and the signing key without publishing anything.
 
 ## How it's built
 

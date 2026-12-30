@@ -1,7 +1,11 @@
 name: Release
+run-name: ${{ inputs.test_only && 'Release (test only)' || 'Release' }}
 
 # Publishes the version named in smarttubephone/build.gradle. Started by hand: Actions > Release > Run
 # workflow, on main.
+#
+# With "Test only" ticked it does the same, approval included, but stops once the APK is signed and its
+# certificate checked. Nothing is published, so it also works for a version that's already released.
 #
 # Two jobs, so that the signing key never shares a machine with the build and its dependencies:
 #   build    compiles an unsigned APK. Read-only, no secrets.
@@ -13,6 +17,11 @@ name: Release
 #   KEYSTORE_PASSWORD  its password
 on:
   workflow_dispatch:
+    inputs:
+      test_only:
+        description: 'Test only: build, sign and check the key, but publish nothing'
+        type: boolean
+        default: false
 
 permissions: {}
 
@@ -51,9 +60,10 @@ jobs:
         id: version
         env:
           GH_TOKEN: ${{ github.token }}
+          TEST_ONLY: ${{ inputs.test_only }}
         run: |
           VERSION=$(grep -oP 'versionName "\K[0-9]+\.[0-9]+\.[0-9]+(?=")' smarttubephone/build.gradle)
-          if gh release view "v$VERSION" > /dev/null 2>&1; then
+          if [ "$TEST_ONLY" != true ] && gh release view "v$VERSION" > /dev/null 2>&1; then
             echo "::error::v$VERSION is already released. Raise versionCode and versionName first."
             exit 1
           fi
@@ -126,8 +136,15 @@ jobs:
             exit 1
           fi
 
+      - name: Test result
+        if: ${{ inputs.test_only }}
+        run: |
+          echo "Test passed: $VERSION was built and signed with the release key. Nothing was published." |
+            tee -a "$GITHUB_STEP_SUMMARY"
+
       # Fails if the version exists: a published APK is never replaced
       - name: Publish
+        if: ${{ !inputs.test_only }}
         run: |
           APK="SmartTubePhone-$VERSION-arm64.apk"
           gh release create "v$VERSION" "$APK" "in/mapping-$VERSION.txt.gz" \
